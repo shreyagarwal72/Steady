@@ -262,8 +262,29 @@ class TodayScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
 
-              // Habit Cards
-              ...filtered.map((habit) {
+              // Habit Cards or calm empty state
+              if (filtered.isEmpty)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                    child: Column(
+                      children: [
+                        Icon(
+                          LucideIcons.sparkles,
+                          size: 28,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'No habits scheduled for this slot.',
+                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                ...filtered.map((habit) {
                 final completed = habit.isCompletedOn(selectedDate);
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 10),

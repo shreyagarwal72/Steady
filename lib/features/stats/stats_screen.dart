@@ -60,12 +60,17 @@ class StatsScreen extends ConsumerWidget {
               const SizedBox(height: 20),
               Text('Average completion rate', style: Theme.of(context).textTheme.bodySmall),
               const SizedBox(height: 4),
-              Text(
-                '$avgRate%',
-                style: Theme.of(context).textTheme.headlineLarge?.copyWith(
-                      fontSize: 38,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
+              TweenAnimationBuilder<int>(
+                tween: IntTween(begin: 0, end: avgRate),
+                duration: const Duration(milliseconds: 450),
+                curve: Curves.easeOutCubic,
+                builder: (_, val, __) => Text(
+                  '$val%',
+                  style: Theme.of(context).textTheme.headlineLarge?.copyWith(
+                        fontSize: 38,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
               ),
               Text(
                 '${DateFormat('d MMM').format(weekStart)} – ${DateFormat('d MMM yyyy').format(today)}',
