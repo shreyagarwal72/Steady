@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons/lucide_icons.dart';
-import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/pastel_header_blob.dart';
 import 'create_habit_sheet.dart';

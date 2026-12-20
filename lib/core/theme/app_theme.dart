@@ -23,7 +23,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.dark,
         foregroundColor: AppColors.lightInk,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.lightSurface,
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -54,7 +54,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.light,
         foregroundColor: AppColors.darkInk,
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.darkSurface,
         elevation: 0,
         margin: EdgeInsets.zero,
