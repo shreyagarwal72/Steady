@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../core/models/habit.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
+import '../../shared/widgets/app_widgets.dart';
 import '../../shared/widgets/pastel_header_blob.dart';
 import 'habit_detail_sheet.dart';
 
@@ -13,7 +14,8 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dark = isDarkOf(context);
+    final t = Theme.of(context).textTheme;
     final habits = ref.watch(habitsProvider);
     final selectedDate = ref.watch(selectedDateProvider);
     final selectedSlot = ref.watch(selectedSlotProvider);
@@ -22,7 +24,6 @@ class TodayScreen extends ConsumerWidget {
     final filtered = selectedSlot == TimeOfDaySlot.allDay
         ? habits
         : habits.where((h) => h.slot == selectedSlot || h.slot == TimeOfDaySlot.allDay).toList();
-
     final doneCount = filtered.where((h) => h.isCompletedOn(selectedDate)).length;
     final today = DateTime.now();
     final weekStart = today.subtract(Duration(days: today.weekday - 1));
@@ -32,285 +33,194 @@ class TodayScreen extends ConsumerWidget {
         const PastelHeaderBlob(),
         SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 104),
+            padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
             children: [
-              // Header
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 20,
-                    backgroundColor: isDark ? AppColors.orangeSoftDark : AppColors.orangeSoftLight,
+                    radius: 22,
+                    backgroundColor: dark ? AppColors.orangeSoftDark : AppColors.orange,
                     child: Text(
                       userName.isNotEmpty ? userName[0].toUpperCase() : 'A',
-                      style: const TextStyle(
-                        color: AppColors.orange,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: t.titleMedium?.copyWith(color: Colors.white),
                     ),
                   ),
-                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Hello, $userName', style: Theme.of(context).textTheme.titleMedium),
-                        Text(
-                          DateFormat('EEE, d MMM').format(selectedDate),
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
+                        Text('Hello, $userName', style: t.titleMedium),
+                        Text('Today ${DateFormat('dd MMM').format(selectedDate)}', style: t.bodySmall),
                       ],
                     ),
                   ),
-                  _CircleIconButton(
-                    icon: Icons.search_rounded,
-                    onTap: () {},
-                  ),
+                  RoundIconButton(icon: Icons.search_rounded, onTap: () {}),
                 ],
+              ),
+              const SizedBox(height: 22),
+
+              // Hero card
+              AppCard(
+                padding: const EdgeInsets.fromLTRB(22, 22, 12, 20),
+                radius: 32,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Daily\nFocus', style: t.headlineLarge),
+                          const SizedBox(height: 8),
+                          Text('Finish your core routine before 09:00 AM', style: t.bodySmall),
+                          const SizedBox(height: 14),
+                          _ProgressDots(done: doneCount, total: filtered.length),
+                        ],
+                      ),
+                    ),
+                    const AlarmIllustration(size: 120),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
 
-              // Daily Focus Hero Card
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: isDark ? AppColors.orangeSoftDark : AppColors.orangeSoftLight,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: const Text(
-                                'DAILY FOCUS',
-                                style: TextStyle(
-                                  fontSize: 10,
+              // Week strip: tall pills
+              SizedBox(
+                height: 108,
+                child: Row(
+                  children: List.generate(7, (i) {
+                    final day = weekStart.add(Duration(days: i));
+                    final selected = _sameDay(day, selectedDate);
+                    final done = habits.isNotEmpty && habits.every((h) => h.isCompletedOn(day));
+                    final future = day.isAfter(DateTime(today.year, today.month, today.day));
+                    return Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref.read(selectedDateProvider.notifier).state = day;
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 240),
+                          curve: Curves.easeOutCubic,
+                          margin: const EdgeInsets.symmetric(horizontal: 3),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            color: selected
+                                ? AppColors.orange
+                                : Theme.of(context).colorScheme.surface.withOpacity(dark ? 1 : 0.85),
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: selected
+                                ? [BoxShadow(color: AppColors.orange.withOpacity(0.35), blurRadius: 14, offset: const Offset(0, 6))]
+                                : null,
+                          ),
+                          child: Column(
+                            children: [
+                              Text(
+                                DateFormat('E').format(day),
+                                style: t.bodySmall?.copyWith(
                                   fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.6,
-                                  color: AppColors.orange,
+                                  color: selected ? Colors.white : null,
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 8),
-                            Text('Morning Reset', style: Theme.of(context).textTheme.headlineMedium),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Complete your core routine before 09:00 AM.',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
-                            ),
-                          ],
+                              const Spacer(),
+                              Container(
+                                width: 30,
+                                height: 30,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: selected
+                                      ? Colors.white
+                                      : done
+                                          ? (dark ? AppColors.mintSoftDark : AppColors.mintSoftLight)
+                                          : Colors.transparent,
+                                  border: (!selected && !done)
+                                      ? Border.all(color: future ? Colors.transparent : const Color(0x22121212))
+                                      : null,
+                                ),
+                                child: done && !selected
+                                    ? const Icon(Icons.check_rounded, size: 16, color: AppColors.mint)
+                                    : Text(
+                                        '${day.day}',
+                                        style: t.bodySmall?.copyWith(
+                                          fontWeight: FontWeight.w800,
+                                          color: selected ? AppColors.orange : null,
+                                        ),
+                                      ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      Container(
-                        width: 78,
-                        height: 78,
-                        decoration: BoxDecoration(
-                          color: isDark ? AppColors.orangeSoftDark : AppColors.orangeSoftLight,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: const Icon(
-                          Icons.alarm_rounded,
-                          size: 38,
-                          color: AppColors.orange,
-                        ),
-                      ),
-                    ],
-                  ),
+                    );
+                  }),
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 26),
 
-              // 7-Day Pill Calendar Strip
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: List.generate(7, (i) {
-                  final day = weekStart.add(Duration(days: i));
-                  final isSelected = _sameDay(day, selectedDate);
-                  final allDone = habits.isNotEmpty && habits.every((h) => h.isCompletedOn(day));
-                  final anyDone = habits.any((h) => h.isCompletedOn(day));
-
-                  return Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        ref.read(selectedDateProvider.notifier).state = day;
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        curve: Curves.easeOutCubic,
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.orange : Colors.transparent,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Column(
-                          children: [
-                            Text(
-                              DateFormat('E').format(day).substring(0, 3),
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                                color: isSelected
-                                    ? Colors.white
-                                    : Theme.of(context).textTheme.bodySmall?.color,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Container(
-                              width: 30,
-                              height: 30,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: isSelected
-                                    ? Colors.white
-                                    : anyDone
-                                        ? (isDark ? AppColors.mintSoftDark : AppColors.mintSoftLight)
-                                        : Theme.of(context).colorScheme.surface,
-                              ),
-                              child: allDone && !isSelected
-                                  ? const Icon(Icons.check_rounded, size: 14, color: AppColors.mint)
-                                  : Text(
-                                      '${day.day}',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: isSelected
-                                            ? AppColors.orange
-                                            : anyDone
-                                                ? AppColors.mint
-                                                : Theme.of(context).colorScheme.onSurface,
-                                      ),
-                                    ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
-              const SizedBox(height: 18),
-
-              // Time of Day Chips
-              Text('Time of Day', style: Theme.of(context).textTheme.titleMedium),
-              const SizedBox(height: 10),
+              Text('Available hours', style: t.titleLarge),
+              const SizedBox(height: 12),
               SizedBox(
-                height: 36,
+                height: 46,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   itemCount: TimeOfDaySlot.values.length,
                   separatorBuilder: (_, __) => const SizedBox(width: 8),
                   itemBuilder: (context, i) {
                     final slot = TimeOfDaySlot.values[i];
-                    final active = slot == selectedSlot;
-                    return GestureDetector(
-                      onTap: () {
-                        HapticFeedback.selectionClick();
-                        ref.read(selectedSlotProvider.notifier).state = slot;
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: active
-                              ? (isDark ? AppColors.orangeDark : AppColors.lightInk)
-                              : Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: active
-                                ? Colors.transparent
-                                : (isDark ? AppColors.darkBorder : AppColors.lightBorder),
-                          ),
-                        ),
-                        child: Text(
-                          slot.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: active
-                                ? Colors.white
-                                : Theme.of(context).textTheme.bodySmall?.color,
-                          ),
-                        ),
-                      ),
+                    return PillChip(
+                      label: slot.label,
+                      active: slot == selectedSlot,
+                      onTap: () => ref.read(selectedSlotProvider.notifier).state = slot,
                     );
                   },
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 26),
 
-              // Habits List Header
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text("Today's Habits (${filtered.length})",
-                      style: Theme.of(context).textTheme.titleMedium),
-                  Text(
-                    '$doneCount / ${filtered.length} done',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 12),
-                  ),
-                ],
+              SectionTitle(
+                '${selectedSlot.label} (${filtered.length})',
+                trailing: '$doneCount of ${filtered.length} done',
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
 
-              // Habit Cards or calm empty state
               if (filtered.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: 30, horizontal: 20),
+                  child: Center(
                     child: Column(
                       children: [
-                        Icon(
-                          Icons.auto_awesome_rounded,
-                          size: 28,
-                          color: Theme.of(context).textTheme.bodySmall?.color,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'No habits scheduled for this slot.',
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 13),
-                        ),
+                        const Icon(Icons.wb_twilight_rounded, size: 30, color: AppColors.orange),
+                        const SizedBox(height: 10),
+                        Text('Nothing scheduled for this slot', style: t.bodySmall),
                       ],
                     ),
                   ),
                 )
               else
                 ...filtered.map((habit) {
-                final completed = habit.isCompletedOn(selectedDate);
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: _HabitCard(
-                    habit: habit,
-                    completed: completed,
-                    onToggle: () {
-                      HapticFeedback.lightImpact();
-                      ref.read(habitsProvider.notifier).toggleHabitForDate(habit.id, selectedDate);
-                    },
-                    onLongPress: () {
-                      showModalBottomSheet<void>(
-                        context: context,
-                        isScrollControlled: true,
-                        backgroundColor: Theme.of(context).colorScheme.surface,
-                        shape: const RoundedRectangleBorder(
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-                        ),
-                        builder: (_) => HabitDetailSheet(
-                          habit: habit,
-                          selectedDate: selectedDate,
-                        ),
-                      );
-                    },
-                  ),
-                );
-              }),
+                  final completed = habit.isCompletedOn(selectedDate);
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: _HabitCard(
+                      habit: habit,
+                      completed: completed,
+                      onToggle: () {
+                        HapticFeedback.lightImpact();
+                        ref.read(habitsProvider.notifier).toggleHabitForDate(habit.id, selectedDate);
+                      },
+                      onLongPress: () {
+                        showModalBottomSheet<void>(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                          ),
+                          builder: (_) => HabitDetailSheet(habit: habit, selectedDate: selectedDate),
+                        );
+                      },
+                    ),
+                  );
+                }),
             ],
           ),
         ),
@@ -320,6 +230,34 @@ class TodayScreen extends ConsumerWidget {
 
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
+}
+
+class _ProgressDots extends StatelessWidget {
+  const _ProgressDots({required this.done, required this.total});
+  final int done, total;
+
+  @override
+  Widget build(BuildContext context) {
+    final n = total.clamp(0, 5);
+    return Row(
+      children: [
+        for (var i = 0; i < n; i++)
+          Container(
+            width: 22,
+            height: 8,
+            margin: const EdgeInsets.only(right: 4),
+            decoration: BoxDecoration(
+              color: i < done ? AppColors.mint : const Color(0x1F121212),
+              borderRadius: BorderRadius.circular(99),
+            ),
+          ),
+        if (total > 0) ...[
+          const SizedBox(width: 6),
+          Text('$done/$total', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w800)),
+        ],
+      ],
+    );
+  }
 }
 
 class _HabitCard extends StatelessWidget {
@@ -337,67 +275,55 @@ class _HabitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Card(
-      child: InkWell(
-        onTap: onToggle,
-        onLongPress: onLongPress,
-        borderRadius: BorderRadius.circular(20),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          child: Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: isDark ? habit.tintFg.withOpacity(0.18) : habit.tintBg,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(_resolveIcon(habit.iconKey), size: 20, color: habit.tintFg),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      habit.title,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            decoration: completed ? TextDecoration.lineThrough : null,
-                            color: completed
-                                ? Theme.of(context).textTheme.bodySmall?.color
-                                : null,
-                          ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      '${habit.targetValue} ${habit.unit} · ${habit.slot.label}',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: completed ? AppColors.mint : Colors.transparent,
-                  border: Border.all(
-                    color: completed ? AppColors.mint : AppColors.lightInkTertiary,
-                    width: 2,
+    final dark = isDarkOf(context);
+    final t = Theme.of(context).textTheme;
+    return AppCard(
+      radius: 26,
+      padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+      onTap: onToggle,
+      onLongPress: onLongPress,
+      child: Row(
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: dark ? habit.tintFg.withOpacity(0.18) : habit.tintBg,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Icon(_resolveIcon(habit.iconKey), size: 24, color: habit.tintFg),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  habit.title,
+                  style: t.bodyLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    decoration: completed ? TextDecoration.lineThrough : null,
+                    color: completed ? t.bodySmall?.color : null,
                   ),
                 ),
-                child: completed
-                    ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
-                    : null,
-              ),
-            ],
+                const SizedBox(height: 3),
+                Text('${habit.targetValue} ${habit.unit} · ${habit.slot.label}', style: t.bodySmall),
+              ],
+            ),
           ),
-        ),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            width: 30,
+            height: 30,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: completed ? AppColors.mint : Colors.transparent,
+              border: Border.all(color: completed ? AppColors.mint : const Color(0x33121212), width: 2),
+            ),
+            child: completed ? const Icon(Icons.check_rounded, size: 17, color: Colors.white) : null,
+          ),
+        ],
       ),
     );
   }
@@ -418,27 +344,3 @@ class _HabitCard extends StatelessWidget {
   }
 }
 
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({required this.icon, required this.onTap});
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(999),
-      child: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.surface,
-          border: Border.all(color: isDark ? AppColors.darkBorder : AppColors.lightBorder),
-        ),
-        child: Icon(icon, size: 18),
-      ),
-    );
-  }
-}

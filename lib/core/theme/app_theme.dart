@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
@@ -68,35 +69,28 @@ class AppTheme {
   }
 
   static TextTheme _buildTextTheme(Color primary, Color secondary) {
+    TextStyle head(double size, {double ls = -0.5}) => GoogleFonts.bricolageGrotesque(
+          fontSize: size,
+          fontWeight: FontWeight.w800,
+          height: 1.08,
+          letterSpacing: ls,
+          color: primary,
+        );
+    TextStyle body(double size, FontWeight w, Color c) => GoogleFonts.plusJakartaSans(
+          fontSize: size,
+          fontWeight: w,
+          height: 1.3,
+          color: c,
+        );
     return TextTheme(
-      headlineLarge: TextStyle(
-        fontSize: 28,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
-        color: primary,
-      ),
-      headlineMedium: TextStyle(
-        fontSize: 22,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
-        color: primary,
-      ),
-      titleMedium: TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-        color: primary,
-      ),
-      bodyMedium: TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-        color: primary,
-      ),
-      bodySmall: TextStyle(
-        fontSize: 11,
-        fontWeight: FontWeight.w500,
-        color: secondary,
-      ),
+      headlineLarge: head(30, ls: -0.8),
+      headlineMedium: head(22),
+      titleLarge: head(18, ls: -0.3),
+      titleMedium: body(15, FontWeight.w800, primary).copyWith(letterSpacing: -0.2),
+      bodyLarge: body(14, FontWeight.w600, primary),
+      bodyMedium: body(13, FontWeight.w600, primary),
+      bodySmall: body(11.5, FontWeight.w500, secondary),
+      labelLarge: body(13, FontWeight.w700, primary),
     );
   }
 }
