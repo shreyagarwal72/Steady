@@ -9,17 +9,22 @@ rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
-subprojects {
-    project.evaluationDependsOn(":app")
-}
 subprojects { proj ->
-    proj.afterEvaluate {
+    def applyCompileSdk = {
         if (proj.plugins.hasPlugin("com.android.library")) {
             proj.android {
                 compileSdk = 36
             }
         }
     }
+    if (proj.state.executed) {
+        applyCompileSdk()
+    } else {
+        proj.afterEvaluate { applyCompileSdk() }
+    }
+}
+subprojects {
+    project.evaluationDependsOn(":app")
 }
 
 tasks.register("clean", Delete) {
