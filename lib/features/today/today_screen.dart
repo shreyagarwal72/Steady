@@ -7,6 +7,7 @@ import '../../core/models/habit.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/pastel_header_blob.dart';
+import 'habit_detail_sheet.dart';
 
 class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
@@ -273,6 +274,20 @@ class TodayScreen extends ConsumerWidget {
                       HapticFeedback.lightImpact();
                       ref.read(habitsProvider.notifier).toggleHabitForDate(habit.id, selectedDate);
                     },
+                    onLongPress: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                        ),
+                        builder: (_) => HabitDetailSheet(
+                          habit: habit,
+                          selectedDate: selectedDate,
+                        ),
+                      );
+                    },
                   ),
                 );
               }),
@@ -292,11 +307,13 @@ class _HabitCard extends StatelessWidget {
     required this.habit,
     required this.completed,
     required this.onToggle,
+    required this.onLongPress,
   });
 
   final Habit habit;
   final bool completed;
   final VoidCallback onToggle;
+  final VoidCallback onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -304,6 +321,7 @@ class _HabitCard extends StatelessWidget {
     return Card(
       child: InkWell(
         onTap: onToggle,
+        onLongPress: onLongPress,
         borderRadius: BorderRadius.circular(20),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
