@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/models/habit.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -180,7 +179,7 @@ class _CreateHabitSheetState extends ConsumerState<CreateHabitSheet> {
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: _save,
-              icon: const Icon(LucideIcons.check, size: 18),
+              icon: const Icon(Icons.check_rounded, size: 18),
               label: const Text('Save Habit'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.orange,

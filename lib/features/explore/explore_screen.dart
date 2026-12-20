@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../../shared/widgets/pastel_header_blob.dart';
 import 'create_habit_sheet.dart';
@@ -9,12 +8,12 @@ class ExploreScreen extends ConsumerWidget {
   const ExploreScreen({super.key});
 
   static const _categories = [
-    ('Essential', '12 templates', LucideIcons.star, AppColors.orange, Colors.white, true),
-    ('Health', '9 templates', LucideIcons.heart, AppColors.mintSoftLight, AppColors.mint, false),
-    ('Exercise', '8 templates', LucideIcons.activity, AppColors.orangeSoftLight, AppColors.orange, false),
-    ('Mindfulness', '6 templates', LucideIcons.clock, AppColors.lavenderSoft, AppColors.lavenderInk, false),
-    ('Home', '7 templates', LucideIcons.home, AppColors.skySoft, AppColors.skyInk, false),
-    ('Work', '10 templates', LucideIcons.briefcase, AppColors.amberSoft, AppColors.amberInk, false),
+    ('Essential', '12 templates', Icons.star_rounded, AppColors.orange, Colors.white, true),
+    ('Health', '9 templates', Icons.favorite_rounded, AppColors.mintSoftLight, AppColors.mint, false),
+    ('Exercise', '8 templates', Icons.directions_run_rounded, AppColors.orangeSoftLight, AppColors.orange, false),
+    ('Mindfulness', '6 templates', Icons.schedule_rounded, AppColors.lavenderSoft, AppColors.lavenderInk, false),
+    ('Home', '7 templates', Icons.home_rounded, AppColors.skySoft, AppColors.skyInk, false),
+    ('Work', '10 templates', Icons.work_rounded, AppColors.amberSoft, AppColors.amberInk, false),
   ];
 
   @override
@@ -43,7 +42,7 @@ class ExploreScreen extends ConsumerWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(LucideIcons.search,
+                    Icon(Icons.search_rounded,
                         size: 16, color: Theme.of(context).textTheme.bodySmall?.color),
                     const SizedBox(width: 8),
                     Text('Search habit templates...',
@@ -64,7 +63,20 @@ class ExploreScreen extends ConsumerWidget {
                 itemCount: _categories.length,
                 itemBuilder: (context, i) {
                   final (name, count, icon, bg, fg, featured) = _categories[i];
-                  return Container(
+                  return InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Theme.of(context).colorScheme.surface,
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                        ),
+                        builder: (_) => const CreateHabitSheet(),
+                      );
+                    },
+                    child: Container(
                     decoration: BoxDecoration(
                       color: featured ? AppColors.orange : Theme.of(context).colorScheme.surface,
                       borderRadius: BorderRadius.circular(20),
@@ -108,6 +120,7 @@ class ExploreScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
+                    ),
                   );
                 },
               ),
@@ -126,7 +139,7 @@ class ExploreScreen extends ConsumerWidget {
                       builder: (_) => const CreateHabitSheet(),
                     );
                   },
-                  icon: const Icon(LucideIcons.plus, size: 18),
+                  icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Create Your Own'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.orange,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/services/backup_service.dart';
 import '../../core/theme/app_colors.dart';
@@ -57,7 +56,7 @@ class SettingsScreen extends ConsumerWidget {
                           color: isDark ? AppColors.mintSoftDark : AppColors.mintSoftLight,
                           borderRadius: BorderRadius.circular(11),
                         ),
-                        child: const Icon(LucideIcons.shieldCheck, size: 18, color: AppColors.mint),
+                        child: const Icon(Icons.verified_user_rounded, size: 18, color: AppColors.mint),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -84,14 +83,43 @@ class SettingsScreen extends ConsumerWidget {
                 child: Column(
                   children: [
                     _SettingTile(
-                      icon: LucideIcons.listChecks,
+                      icon: Icons.checklist_rounded,
                       title: 'Manage Habits',
                       subtitle: 'Reorder, archive, edit',
-                      onTap: () {},
+                      onTap: () {
+                        final habits = ref.read(habitsProvider);
+                        showModalBottomSheet<void>(
+                          context: context,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                          ),
+                          builder: (_) => ListView(
+                            padding: const EdgeInsets.all(20),
+                            shrinkWrap: true,
+                            children: [
+                              Text('Manage Habits (${habits.length})',
+                                  style: Theme.of(context).textTheme.headlineMedium),
+                              const SizedBox(height: 12),
+                              ...habits.map((h) => ListTile(
+                                    title: Text(h.title),
+                                    subtitle: Text('${h.category} · ${h.slot.label}'),
+                                    trailing: IconButton(
+                                      icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
+                                      onPressed: () {
+                                        ref.read(habitsProvider.notifier).deleteHabit(h.id);
+                                        Navigator.of(context).pop();
+                                      },
+                                    ),
+                                  )),
+                            ],
+                          ),
+                        );
+                      },
                     ),
                     const Divider(height: 1),
                     _SettingTile(
-                      icon: LucideIcons.moon,
+                      icon: Icons.dark_mode_rounded,
                       title: 'Warm Dark Mode',
                       subtitle: 'Toggle appearance',
                       trailing: Switch(
@@ -103,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const Divider(height: 1),
                     _SettingTile(
-                      icon: LucideIcons.lock,
+                      icon: Icons.lock_rounded,
                       title: 'Privacy Lock',
                       subtitle: 'PIN or biometric unlock',
                       trailing: Switch(
@@ -115,10 +143,34 @@ class SettingsScreen extends ConsumerWidget {
                     ),
                     const Divider(height: 1),
                     _SettingTile(
-                      icon: LucideIcons.clock,
+                      icon: Icons.schedule_rounded,
                       title: 'Time of Day Windows',
                       subtitle: 'Morning, Mid-day, Evening',
-                      onTap: () {},
+                      onTap: () {
+                        showModalBottomSheet<void>(
+                          context: context,
+                          backgroundColor: Theme.of(context).colorScheme.surface,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                          ),
+                          builder: (_) => const Padding(
+                            padding: EdgeInsets.all(20),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Time of Day Windows',
+                                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+                                SizedBox(height: 12),
+                                ListTile(title: Text('Morning'), trailing: Text('05:00 – 11:59')),
+                                ListTile(title: Text('Mid-day'), trailing: Text('12:00 – 14:59')),
+                                ListTile(title: Text('Afternoon'), trailing: Text('15:00 – 17:59')),
+                                ListTile(title: Text('Evening'), trailing: Text('18:00 – 23:59')),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -130,7 +182,7 @@ class SettingsScreen extends ConsumerWidget {
               ),
               Card(
                 child: _SettingTile(
-                  icon: LucideIcons.download,
+                  icon: Icons.download_rounded,
                   title: 'Export JSON Backup',
                   subtitle: 'Save habits locally',
                   onTap: () {
@@ -180,7 +232,7 @@ class _SettingTile extends StatelessWidget {
       ),
       title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
       subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
-      trailing: trailing ?? const Icon(LucideIcons.chevronRight, size: 16),
+      trailing: trailing ?? const Icon(Icons.chevron_right_rounded, size: 16),
     );
   }
 }

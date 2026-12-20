@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/models/habit.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -63,7 +62,7 @@ class TodayScreen extends ConsumerWidget {
                     ),
                   ),
                   _CircleIconButton(
-                    icon: LucideIcons.search,
+                    icon: Icons.search_rounded,
                     onTap: () {},
                   ),
                 ],
@@ -115,7 +114,7 @@ class TodayScreen extends ConsumerWidget {
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Icon(
-                          LucideIcons.alarmClock,
+                          Icons.alarm_rounded,
                           size: 38,
                           color: AppColors.orange,
                         ),
@@ -176,7 +175,7 @@ class TodayScreen extends ConsumerWidget {
                                         : Theme.of(context).colorScheme.surface,
                               ),
                               child: allDone && !isSelected
-                                  ? const Icon(LucideIcons.check, size: 14, color: AppColors.mint)
+                                  ? const Icon(Icons.check_rounded, size: 14, color: AppColors.mint)
                                   : Text(
                                       '${day.day}',
                                       style: TextStyle(
@@ -270,7 +269,7 @@ class TodayScreen extends ConsumerWidget {
                     child: Column(
                       children: [
                         Icon(
-                          LucideIcons.sparkles,
+                          Icons.auto_awesome_rounded,
                           size: 28,
                           color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
@@ -393,7 +392,7 @@ class _HabitCard extends StatelessWidget {
                   ),
                 ),
                 child: completed
-                    ? const Icon(LucideIcons.check, size: 14, color: Colors.white)
+                    ? const Icon(Icons.check_rounded, size: 14, color: Colors.white)
                     : null,
               ),
             ],
@@ -406,15 +405,15 @@ class _HabitCard extends StatelessWidget {
   IconData _resolveIcon(String key) {
     switch (key) {
       case 'droplet':
-        return LucideIcons.droplet;
+        return Icons.water_drop_rounded;
       case 'book':
-        return LucideIcons.bookOpen;
+        return Icons.menu_book_rounded;
       case 'coffee':
-        return LucideIcons.wind;
+        return Icons.air_rounded;
       case 'activity':
-        return LucideIcons.footprints;
+        return Icons.directions_walk_rounded;
       default:
-        return LucideIcons.checkCircle2;
+        return Icons.check_circle_rounded;
     }
   }
 }

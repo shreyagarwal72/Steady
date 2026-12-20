@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/models/habit.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
@@ -60,7 +59,7 @@ class HabitDetailSheet extends ConsumerWidget {
                   ref.read(habitsProvider.notifier).deleteHabit(habit.id);
                   Navigator.of(context).pop();
                 },
-                icon: const Icon(LucideIcons.trash2, size: 18, color: Colors.redAccent),
+                icon: const Icon(Icons.delete_outline_rounded, size: 18, color: Colors.redAccent),
                 tooltip: 'Delete habit',
               ),
             ],
@@ -108,7 +107,7 @@ class HabitDetailSheet extends ConsumerWidget {
                 ref.read(habitsProvider.notifier).toggleHabitForDate(habit.id, selectedDate);
                 Navigator.of(context).pop();
               },
-              icon: Icon(completed ? LucideIcons.rotateCcw : LucideIcons.check, size: 18),
+              icon: Icon(completed ? Icons.undo_rounded : Icons.check_rounded, size: 18),
               label: Text(completed ? 'Mark Incomplete' : 'Mark Complete'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: completed ? AppColors.lightInk : AppColors.orange,

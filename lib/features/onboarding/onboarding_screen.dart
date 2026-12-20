@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/theme/app_colors.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -12,11 +11,11 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   static const _starters = [
-    ('Drink 8 Glasses of Water', LucideIcons.droplet),
-    ('Read 20 Minutes', LucideIcons.bookOpen),
-    ('Morning Walk', LucideIcons.footprints),
-    ('Mindful Breathing', LucideIcons.wind),
-    ('Evening Journal', LucideIcons.penTool),
+    ('Drink 8 Glasses of Water', Icons.water_drop_rounded),
+    ('Read 20 Minutes', Icons.menu_book_rounded),
+    ('Morning Walk', Icons.directions_walk_rounded),
+    ('Mindful Breathing', Icons.air_rounded),
+    ('Evening Journal', Icons.edit_rounded),
   ];
 
   final Set<String> _selected = {
@@ -60,7 +59,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         leading: Icon(icon, color: active ? AppColors.orange : null),
                         title: Text(title, style: Theme.of(context).textTheme.bodyMedium),
                         trailing: Icon(
-                          active ? LucideIcons.checkCircle2 : LucideIcons.circle,
+                          active ? Icons.check_circle_rounded : Icons.circle_outlined,
                           color: active ? AppColors.mint : AppColors.lightInkTertiary,
                         ),
                       ),

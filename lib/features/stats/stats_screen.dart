@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/providers/app_providers.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/streak_calculator.dart';
@@ -51,7 +50,7 @@ class StatsScreen extends ConsumerWidget {
                       children: [
                         Text('This Week', style: Theme.of(context).textTheme.bodySmall),
                         const SizedBox(width: 4),
-                        const Icon(LucideIcons.chevronDown, size: 14),
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 14),
                       ],
                     ),
                   ),
