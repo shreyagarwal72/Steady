@@ -33,13 +33,9 @@ jobs:
         with:
           channel: stable
           cache: true
-          cache-key: flutter-:os:-:channel:-:version:-:arch:-:hash:
-          pub-cache-key: flutter-pub-:os:-:channel:-:version:-:arch:-:hash:
 
-      - name: Set up Gradle cache & speed flags
+      - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
-        with:
-          cache-read-only: false
 
       - name: Install dependencies
         run: flutter pub get
@@ -47,9 +43,7 @@ jobs:
       - name: Run static analysis
         run: flutter analyze --no-fatal-infos
 
-      - name: Build release APK (R8 shrunk, arm64-v8a split)
-        env:
-          ORG_GRADLE_PROJECT_android.enableR8.fullMode: "true"
+      - name: Build release APK (R8 shrunk, arm64-v8a)
         run: |
           flutter build apk --release \
             --target-platform android-arm64 \
